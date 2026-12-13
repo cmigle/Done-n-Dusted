@@ -5,7 +5,7 @@ import { users } from '../api/endpoints'
 import type { UserRole } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { useToast } from '../components/toast'
-import { ErrorNote, Field, Loading, PixelAvatar, Window } from '../components/ui'
+import { ErrorNote, Field, Loading, Modal, PixelAvatar, Window } from '../components/ui'
 import { USER_ROLE_INFO, formatDate } from '../lib/game'
 import { useTitle } from '../lib/useTitle'
 
@@ -15,6 +15,7 @@ export function AdminUsersPage() {
   const toast = useToast()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
+  const [viewing, setViewing] = useState<number | null>(null)
   useTitle('Admin')
   const list = useQuery({
     queryKey: ['users', search, page],
@@ -78,9 +79,9 @@ export function AdminUsersPage() {
                   return (
                     <tr key={u.id}>
                       <td>
-                        <span className="row">
+                        <button type="button" className="row link-button" aria-haspopup="dialog" onClick={() => setViewing(u.id)}>
                           <PixelAvatar name={u.username} size={32} /> {u.username}
-                        </span>
+                        </button>
                       </td>
                       <td>
                         <label>
@@ -130,6 +131,42 @@ export function AdminUsersPage() {
           </nav>
         )}
       </Window>
+      {viewing !== null && <UserModal userId={viewing} onClose={() => setViewing(null)} />}
     </>
+  )
+}
+
+/** One account, loaded fresh by its ID (GET /users/{id}). */
+function UserModal({ userId, onClose }: { userId: number; onClose: () => void }) {
+  const user = useQuery({ queryKey: ['users', { id: userId }], queryFn: () => users.get(userId) })
+  const u = user.data
+  return (
+    <Modal open onClose={onClose} title={u ? u.username : 'User'}>
+      {user.isPending && <Loading />}
+      {user.isError && <ErrorNote error={user.error} />}
+      {u && (
+        <div className="row">
+          <PixelAvatar name={u.username} size={64} />
+          <dl className="facts">
+            <div>
+              <dt>ID</dt>
+              <dd>{u.id}</dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd>{USER_ROLE_INFO[u.role]}</dd>
+            </div>
+            <div>
+              <dt>Account</dt>
+              <dd>{u.enabled ? 'Active' : 'Blocked'}</dd>
+            </div>
+            <div>
+              <dt>Joined</dt>
+              <dd>{formatDate(u.createdAt)}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+    </Modal>
   )
 }

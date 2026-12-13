@@ -171,3 +171,30 @@ test.describe('phone', () => {
     await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
   })
 })
+
+test('detail views load single records by ID', async ({ page }) => {
+  await login(page, 'jonas')
+  await page.goto('/guilds/2/quests/4')
+  await page.getByRole('button', { name: 'Entry details' }).first().click()
+  const entry = page.getByRole('dialog', { name: 'Entry details' })
+  await expect(entry.getByText('Done on')).toBeVisible()
+  await expect(entry.getByText('jonas')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.goto('/guilds/2/members/4')
+  await expect(page.getByText(/in Iron Vow since/)).toBeVisible()
+  await logout(page)
+
+  await login(page, 'ieva')
+  await page.goto('/friends')
+  await page.getByRole('listitem').filter({ hasText: 'jonas' }).getByRole('button', { name: 'Sheet' }).click()
+  await expect(page.getByRole('dialog', { name: "jonas's sheet" }).getByText(/Friends since/)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await logout(page)
+
+  await login(page, 'admin')
+  await page.goto('/admin')
+  await page.getByRole('button', { name: 'rokas', exact: true }).click()
+  const user = page.getByRole('dialog', { name: 'rokas' })
+  await expect(user.getByText('Joined')).toBeVisible()
+})

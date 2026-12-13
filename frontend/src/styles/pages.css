@@ -526,3 +526,12 @@ code {
   text-shadow: 4px 4px 0 var(--surface-2);
   line-height: 1;
 }
+
+/* Membership line above a character sheet */
+.sheet-member {
+  margin: 0 0 var(--s2);
+}
+.table .link-button {
+  margin-top: 0;
+  padding: 0;
+}
