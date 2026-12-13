@@ -168,8 +168,15 @@ export function FriendsPage() {
 
 function FriendSheetModal({ friendship, onClose }: { friendship: Friendship; onClose: () => void }) {
   const sheet = useQuery({ queryKey: ['friend-sheet', friendship.id], queryFn: () => friends.sheet(friendship.id) })
+  const link = useQuery({ queryKey: ['friends', 'one', friendship.id], queryFn: () => friends.get(friendship.id) })
+  const f = link.data
   return (
     <Modal open onClose={onClose} title={`${friendship.username}'s sheet`}>
+      {f && (
+        <p className="muted">
+          Friends since {formatDate(f.respondedAt ?? f.createdAt)} · {f.direction === 'OUTGOING' ? 'you sent the request' : `${f.username} sent the request`}
+        </p>
+      )}
       {sheet.isPending && <Loading />}
       {sheet.isError && <ErrorNote error={sheet.error} />}
       {sheet.data && <CharacterSheetView sheet={sheet.data} />}

@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Edit, NotePlus, Script, Trash } from '@nsmr/pixelart-react'
+import { Edit, Eye, NotePlus, Script, Trash } from '@nsmr/pixelart-react'
 import { ApiError } from '../api/client'
 import { guilds, logs, members, quests } from '../api/endpoints'
 import type { LogEntry, LogStatus } from '../api/types'
@@ -10,7 +10,7 @@ import { QuestFormModal } from '../components/QuestFormModal'
 import { ConfirmModal, ReviewModal } from '../components/ReviewModal'
 import { StatTile } from '../components/StatIcon'
 import { useToast } from '../components/toast'
-import { Empty, ErrorNote, Field, Loading, PixelAvatar, Window, WithDigits } from '../components/ui'
+import { Empty, ErrorNote, Field, Loading, Modal, PixelAvatar, Window, WithDigits } from '../components/ui'
 import {
   DIFFICULTY_INFO,
   QUEST_TYPE_INFO,
@@ -36,6 +36,7 @@ export function QuestPage() {
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [reviewing, setReviewing] = useState<LogEntry | null>(null)
+  const [viewing, setViewing] = useState<number | null>(null)
 
   const guild = useQuery({ queryKey: ['guilds', guildId], queryFn: () => guilds.get(guildId) })
   const quest = useQuery({ queryKey: ['quests', guildId, 'one', questId], queryFn: () => quests.get(guildId, questId) })
@@ -207,6 +208,14 @@ export function QuestPage() {
                     <span className="muted">{formatDateTime(entry.occurredAt)}</span>
                   </div>
                   <div className="log__actions">
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--small btn--icon"
+                      aria-label="Entry details"
+                      onClick={() => setViewing(entry.id)}
+                    >
+                      <Eye size={18} aria-hidden="true" />
+                    </button>
                     {isDm && !mine && entry.status === 'PENDING' && (
                       <button type="button" className="btn btn--secondary btn--small" onClick={() => setReviewing(entry)}>
                         Review
@@ -230,6 +239,9 @@ export function QuestPage() {
         </Window>
       </div>
 
+      {viewing !== null && (
+        <LogEntryModal guildId={guildId} questId={questId} logId={viewing} names={names} onClose={() => setViewing(null)} />
+      )}
       {editing && <QuestFormModal guildId={guildId} quest={q} isDm={isDm} onClose={() => setEditing(false)} />}
       {deleting && (
         <ConfirmModal
@@ -334,5 +346,81 @@ function LogForm({ guildId, questId }: { guildId: number; questId: number }) {
         </div>
       </form>
     </Window>
+  )
+}
+
+/** Full log entry, loaded fresh by its ID (GET /guilds/{id}/quests/{questId}/logs/{logId}). */
+function LogEntryModal({
+  guildId,
+  questId,
+  logId,
+  names,
+  onClose,
+}: {
+  guildId: number
+  questId: number
+  logId: number
+  names: Map<number, string>
+  onClose: () => void
+}) {
+  const entry = useQuery({ queryKey: ['logs', guildId, questId, 'one', logId], queryFn: () => logs.get(guildId, questId, logId) })
+  const e = entry.data
+  const name = (id?: number) => (id ? (names.get(id) ?? `#${id}`) : '—')
+  return (
+    <Modal open onClose={onClose} title="Entry details">
+      {entry.isPending && <Loading />}
+      {entry.isError && <ErrorNote error={entry.error} />}
+      {e && (
+        <>
+          {e.note && <p className="quote">{e.note}</p>}
+          <dl className="facts">
+            <div>
+              <dt>Author</dt>
+              <dd>{name(e.authorId)}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <span className={`badge ${STATUS_INFO[e.status].badge}`}>{STATUS_INFO[e.status].name}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Done on</dt>
+              <dd>{formatDateTime(e.occurredAt)}</dd>
+            </div>
+            <div>
+              <dt>Logged on</dt>
+              <dd>{formatDateTime(e.createdAt)}</dd>
+            </div>
+            <div>
+              <dt>Reward</dt>
+              <dd>
+                <span className="xp-chip">{xp(e.xpAwarded)}</span>
+                {e.inspirationAwarded > 0 && ` +${e.inspirationAwarded} inspiration`}
+              </dd>
+            </div>
+            <div>
+              <dt>Reviewed by</dt>
+              <dd>
+                {name(e.reviewerId)}
+                {e.reviewedAt && <span className="muted"> · {formatDateTime(e.reviewedAt)}</span>}
+              </dd>
+            </div>
+          </dl>
+          {e.evidenceUrl && (
+            <p>
+              <a href={e.evidenceUrl} target="_blank" rel="noreferrer">
+                Open the evidence
+              </a>
+            </p>
+          )}
+          {e.reviewerNote && (
+            <p className="log__review">
+              Game master's note: <em>{e.reviewerNote}</em>
+            </p>
+          )}
+        </>
+      )}
+    </Modal>
   )
 }

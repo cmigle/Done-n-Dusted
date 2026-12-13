@@ -53,6 +53,7 @@ export const members = {
     api<Member>(`/guilds/${guildId}/members`, { method: 'POST', body: { username, role } }),
   setRole: (guildId: number, userId: number, role: GuildRole) =>
     api<Member>(`/guilds/${guildId}/members/${userId}`, { method: 'PATCH', body: { role } }),
+  get: (guildId: number, userId: number) => api<Member>(`/guilds/${guildId}/members/${userId}`),
   remove: (guildId: number, userId: number) =>
     api<void>(`/guilds/${guildId}/members/${userId}`, { method: 'DELETE' }),
   sheet: (guildId: number, userId: number) =>
@@ -108,6 +109,8 @@ export const logs = {
     api<Paged<LogEntry>>(`/guilds/${guildId}/quests/${questId}/logs`, {
       query: { size: 20, sort: 'occurredAt,desc', ...query },
     }),
+  get: (guildId: number, questId: number, logId: number) =>
+    api<LogEntry>(`/guilds/${guildId}/quests/${questId}/logs/${logId}`),
   create: (guildId: number, questId: number, input: LogInput) =>
     api<LogEntry>(`/guilds/${guildId}/quests/${questId}/logs`, { method: 'POST', body: input }),
   update: (guildId: number, questId: number, logId: number, input: Partial<LogInput> | ReviewInput) =>
@@ -123,6 +126,7 @@ export const friends = {
   request: (username: string) => api<Friendship>('/friends', { method: 'POST', body: { username } }),
   respond: (id: number, status: 'ACCEPTED' | 'BLOCKED') =>
     api<Friendship>(`/friends/${id}`, { method: 'PATCH', body: { status } }),
+  get: (id: number) => api<Friendship>(`/friends/${id}`),
   remove: (id: number) => api<void>(`/friends/${id}`, { method: 'DELETE' }),
   sheet: (id: number) => api<CharacterSheet>(`/friends/${id}/sheet`),
 }
@@ -131,6 +135,7 @@ export const friends = {
 export const users = {
   list: (query: { username?: string; page?: number } = {}) =>
     api<Paged<User>>('/users', { query: { size: 20, sort: 'id,asc', ...query } }),
+  get: (id: number) => api<User>(`/users/${id}`),
   update: (id: number, input: { role?: UserRole; enabled?: boolean }) =>
     api<User>(`/users/${id}`, { method: 'PATCH', body: input }),
 }
