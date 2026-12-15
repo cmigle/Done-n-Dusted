@@ -98,7 +98,8 @@ class Frame {
     return this
   }
   save(file) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.w} ${this.h + 40}" width="${this.w}" height="${this.h + 40}" role="img" aria-label="${this.title}"><title>${this.title}</title><rect width="100%" height="100%" fill="#fff"/><g transform="translate(0 40)">${this.parts.join('')}</g><text x="16" y="26" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="${INK}">${this.title}</text></svg>\n`
+    const title = this.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.w} ${this.h + 40}" width="${this.w}" height="${this.h + 40}" role="img" aria-label="${title}"><title>${title}</title><rect width="100%" height="100%" fill="#fff"/><g transform="translate(0 40)">${this.parts.join('')}</g><text x="16" y="26" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="${INK}">${title}</text></svg>\n`
     writeFileSync(join(dir, file), svg)
     console.log(file)
   }

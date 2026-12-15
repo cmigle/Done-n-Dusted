@@ -13,7 +13,7 @@ Sąsaja – anglų kalba, kad projektą suprastų ir tarptautinė auditorija; š
 
 | Reikalavimas | Kaip įgyvendinta | Kur žiūrėti |
 | --- | --- | --- |
-| Sąsajos projektas (wireframe'ai) | 7 langų wireframe'ai: pradžia, taverna, grupė, užduotis, kortelė, DM modalinis langas, telefonas | [2 skyrius](#2-wireframeai), [`wireframes/`](wireframes/) |
+| Sąsajos projektas (wireframe'ai) | 7 langų wireframe'ai: pradžia, taverna, grupė, užduotis, kortelė, DM modalinis langas, telefonas | [Figma](https://www.figma.com/design/N1Z0lTimhkYJ8lTGdNaTzt/), [2 skyrius](#2-wireframeai), [`wireframes/`](wireframes/) |
 | Sąsaja REST API | 31 iš 35 API metodų: grupės, užduotys, įrašai, nariai, kortelė, draugai, naudotojai, autentifikacija. Nenaudojami tik 4 pavieniai `GET` pagal ID (įrašas, narys, naudotojas, draugystė) — tie duomenys jau ateina sąraše | `frontend/src/api/endpoints.ts` |
 | Responsive, bent 1 breakpoint | Pagrindinis lūžis **768 px** (meniu, tinklelis, formos, sąrašai); papildomai 1024 px (3 stulpelių kortelės) | `styles/layout.css`, `styles/pages.css` |
 | Paveikslėlių prisitaikymas | `img, svg { max-width: 100%; height: auto }`; iliustracija ir avatarai mažėja kartu su konteineriu | `styles/base.css`, [ekrano nuotraukos](#3-ekrano-nuotraukos) |
@@ -37,8 +37,10 @@ Sąsaja – anglų kalba, kad projektą suprastų ir tarptautinė auditorija; š
 
 ## 2. Wireframe'ai
 
-Wireframe'ai sugeneruoti skriptu ([`wireframes/generate.mjs`](wireframes/generate.mjs)), todėl juos
-lengva pakeisti ir jie visada ryškūs (SVG).
+Wireframe'ai Figmoje: <https://www.figma.com/design/N1Z0lTimhkYJ8lTGdNaTzt/>
+
+Žemiau – tie patys langai SVG formatu, sugeneruoti skriptu
+([`wireframes/generate.mjs`](wireframes/generate.mjs)), kad juos būtų lengva pakeisti.
 
 | | |
 | --- | --- |
