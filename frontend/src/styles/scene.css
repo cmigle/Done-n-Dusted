@@ -41,12 +41,17 @@
   position: absolute;
   max-width: none;
 }
+/* The sun, moon and clouds scale with the window: the viewBox keeps the shape, height follows the width */
 .scene__orb {
   top: var(--s3);
   right: max(var(--s2), 6vw);
+  width: clamp(48px, 7vw, 104px);
+  height: auto;
 }
 .scene__cloud {
   left: 0;
+  width: clamp(48px, 6vw, 96px);
+  height: auto;
   animation: cloud-drift 150s linear infinite;
 }
 .scene__cloud--1 {
@@ -65,7 +70,7 @@
 }
 @keyframes cloud-drift {
   from {
-    transform: translateX(-80px);
+    transform: translateX(-100%);
   }
   to {
     transform: translateX(100vw);
